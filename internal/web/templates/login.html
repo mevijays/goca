@@ -1,55 +1,87 @@
 {{define "content"}}
-<div class="login-card">
-  <div class="login-head">
-    <div class="brand-mark">CA</div>
-    <h1>goca</h1>
-    <p>Certificate authority portal</p>
-  </div>
-
-  {{if .Data.Error}}
-  <div class="flash error">{{.Data.Error}}</div>
-  {{end}}
-
-  {{if .Data.OIDC}}
-  <a class="btn" href="{{.Data.OIDCLoginURL}}" style="width:100%;text-align:center;display:block;box-sizing:border-box">
-    Sign in with SSO
-  </a>
-  {{end}}
-
-  {{if or .Data.Local .Data.LDAP}}
-  {{if .Data.OIDC}}<p class="hint" style="text-align:center;margin:16px 0">or</p>{{end}}
-  <form method="post" action="/login">
-    <input type="hidden" name="csrf_token" value="{{.CSRF}}">
-    <input type="hidden" name="next" value="{{.Data.Next}}">
-    <div class="field">
-      <label for="username">Username</label>
-      <input type="text" id="username" name="username" autocomplete="username"
-             autocapitalize="none" spellcheck="false" required {{if not .Data.OIDC}}autofocus{{end}}>
+<div class="auth">
+  <aside class="auth-aside">
+    <div class="auth-brand">
+      <img src="{{asset "favicon.svg"}}" alt="" width="36" height="36">
+      <span>goca</span>
     </div>
-    <div class="field">
-      <label for="password">Password</label>
-      <input type="password" id="password" name="password" autocomplete="current-password" required>
+    <div class="auth-pitch">
+      <h1>Your own certificate authority.</h1>
+      <p>Issue, renew and revoke certificates, serve ACME to your clusters and proxies, and keep secrets &mdash; all self-hosted.</p>
+      <ul class="auth-points">
+        <li><svg class="i"><use href="#i-shield"/></svg>
+          <span>Private CA<small>Your own roots and intermediates, kept on your server.</small></span></li>
+        <li><svg class="i"><use href="#i-renew"/></svg>
+          <span>Automatic renewal<small>cert-manager, Caddy and any ACME client renew on their own.</small></span></li>
+        <li><svg class="i"><use href="#i-key"/></svg>
+          <span>Secrets vault<small>Versioned, encrypted secrets you can mount into Kubernetes.</small></span></li>
+      </ul>
     </div>
-    <button class="btn" type="submit" style="width:100%">Sign in</button>
-  </form>
-  {{end}}
+    <div class="auth-foot">Self-hosted certificate authority &middot; {{.Version}}</div>
+  </aside>
 
-  <p class="hint" style="text-align:center;margin-top:16px">
-    {{if and .Data.OIDC (or .Data.Local .Data.LDAP)}}
-      Sign in with SSO, your directory account, or the local administrator account.
-    {{else if .Data.OIDC}}
-      Sign in with your organization's single sign-on.
-    {{else if and .Data.LDAP .Data.Local}}
-      Sign in with your directory account, or the local administrator account.
-    {{else if .Data.LDAP}}
-      Sign in with your directory (LDAP) account.
-    {{else}}
-      Sign in with your local goca account.
-    {{end}}
-  </p>
-  <p class="hint" style="text-align:center;margin-top:8px">
-    Just need to inspect a certificate, key or CSR? The
-    <a href="/tools/ssl">SSL utility</a> needs no account.
-  </p>
+  <section class="auth-main">
+    <div class="auth-top">
+      <button class="theme-toggle" type="button" data-theme-toggle data-mode="system" aria-label="Theme: follow system. Activate to change.">
+        <svg class="i i-monitor"><use href="#i-monitor"/></svg><svg class="i i-sun"><use href="#i-sun"/></svg><svg class="i i-moon"><use href="#i-moon"/></svg>
+      </button>
+    </div>
+    <div class="auth-center">
+      <div class="auth-card">
+        <div class="auth-mobile-brand">
+          <img src="{{asset "favicon.svg"}}" alt="" width="32" height="32"><span>goca</span>
+        </div>
+        <h2>Sign in</h2>
+        <p class="auth-sub">
+          {{if and .Data.OIDC (or .Data.Local .Data.LDAP)}}
+            Sign in with SSO, your directory account, or the local administrator account.
+          {{else if .Data.OIDC}}
+            Sign in with your organization's single sign-on.
+          {{else if and .Data.LDAP .Data.Local}}
+            Sign in with your directory account, or the local administrator account.
+          {{else if .Data.LDAP}}
+            Sign in with your directory (LDAP) account.
+          {{else}}
+            Sign in with your local goca account.
+          {{end}}
+        </p>
+
+        {{if .Data.Error}}
+        <div class="auth-alert" role="alert"><svg class="i"><use href="#i-alert"/></svg><span>{{.Data.Error}}</span></div>
+        {{end}}
+
+        {{if .Data.OIDC}}
+        <a class="btn" href="{{.Data.OIDCLoginURL}}">Sign in with SSO</a>
+        {{end}}
+
+        {{if or .Data.Local .Data.LDAP}}
+        {{if .Data.OIDC}}<div class="auth-or">or</div>{{end}}
+        <form method="post" action="/login">
+          <input type="hidden" name="csrf_token" value="{{.CSRF}}">
+          <input type="hidden" name="next" value="{{.Data.Next}}">
+          <label for="username">Username</label>
+          <div class="auth-field">
+            <svg class="i"><use href="#i-user"/></svg>
+            <input type="text" id="username" name="username" autocomplete="username"
+                   autocapitalize="none" spellcheck="false" required {{if not .Data.OIDC}}autofocus{{end}}>
+          </div>
+          <label for="password">Password</label>
+          <div class="auth-field has-reveal">
+            <svg class="i"><use href="#i-lock"/></svg>
+            <input type="password" id="password" name="password" autocomplete="current-password" required>
+            <button class="reveal" type="button" data-reveal="password" aria-pressed="false" aria-label="Show password">
+              <svg class="i i-eye"><use href="#i-eye"/></svg><svg class="i i-eye-off"><use href="#i-eye-off"/></svg>
+            </button>
+          </div>
+          <button class="btn" type="submit">Sign in</button>
+        </form>
+        {{end}}
+
+        <p class="auth-links">
+          Only need to inspect a certificate, key or CSR? The <a href="/tools/ssl">SSL utility</a> needs no account.
+        </p>
+      </div>
+    </div>
+  </section>
 </div>
 {{end}}

@@ -9,6 +9,49 @@
   // wraps, as it always did, rather than becoming unreachable.
   document.documentElement.classList.add("js");
 
+  // Theme toggle: system -> light -> dark -> system. The choice is kept in
+  // localStorage and applied before paint by theme.js; "system" stores
+  // nothing, so the page keeps following the OS setting.
+  var THEMES = ["system", "light", "dark"];
+  var LABELS = { system: "follow system", light: "light", dark: "dark" };
+  function currentTheme() {
+    return document.documentElement.getAttribute("data-theme") || "system";
+  }
+  function paintToggles() {
+    var t = currentTheme();
+    document.querySelectorAll("[data-theme-toggle]").forEach(function (b) {
+      b.setAttribute("data-mode", t);
+      var label = "Theme: " + LABELS[t] + ". Activate to change.";
+      b.setAttribute("aria-label", label);
+      b.setAttribute("title", label);
+    });
+  }
+  document.addEventListener("click", function (ev) {
+    if (!ev.target.closest("[data-theme-toggle]")) return;
+    var next = THEMES[(THEMES.indexOf(currentTheme()) + 1) % THEMES.length];
+    if (next === "system") document.documentElement.removeAttribute("data-theme");
+    else document.documentElement.setAttribute("data-theme", next);
+    try {
+      if (next === "system") localStorage.removeItem("goca-theme");
+      else localStorage.setItem("goca-theme", next);
+    } catch (e) { /* storage blocked: the choice lasts for this page */ }
+    paintToggles();
+  });
+  paintToggles();
+
+  // Show/hide the password on the sign-in form.
+  document.addEventListener("click", function (ev) {
+    var btn = ev.target.closest("[data-reveal]");
+    if (!btn) return;
+    var input = document.getElementById(btn.getAttribute("data-reveal"));
+    if (!input) return;
+    var show = input.type === "password";
+    input.type = show ? "text" : "password";
+    btn.setAttribute("aria-pressed", show ? "true" : "false");
+    btn.setAttribute("aria-label", show ? "Hide password" : "Show password");
+    input.focus();
+  });
+
   var navToggle = document.querySelector("[data-nav-toggle]");
   if (navToggle) {
     navToggle.addEventListener("click", function () {
