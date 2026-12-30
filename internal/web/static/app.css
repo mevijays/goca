@@ -400,7 +400,10 @@ svg[hidden] { display: none; }
 
 /* A two-column, full-bleed page: brand panel and form. The layout's plain
    <main> normally centres a card with padding; drop both for this page. */
-main.plain:has(.auth) { display: block; padding: 0; min-height: 100vh; }
+/* place-items must be reset too: current browsers apply justify-items even to
+   a block container, which sized the page to its content and centred it,
+   leaving margins on any screen wider than that. */
+main.plain:has(.auth) { display: block; padding: 0; min-height: 100vh; place-items: normal; }
 
 .auth {
   display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(380px, .9fr);
