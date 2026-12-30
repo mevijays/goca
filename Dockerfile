@@ -28,7 +28,7 @@
 # compiler itself never runs under QEMU emulation - only the tiny final
 # COPY-only stage targets the real platform, and that needs no emulation
 # either since nothing executes in it.
-FROM --platform=$BUILDPLATFORM golang:1.26.3-alpine AS build
+FROM --platform=$BUILDPLATFORM golang:1.26.12-alpine AS build
 
 RUN apk add --no-cache git ca-certificates
 
